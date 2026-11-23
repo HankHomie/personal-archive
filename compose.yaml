@@ -1,0 +1,55 @@
+name: personal-archive
+
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    environment:
+      PA_HOST: 0.0.0.0
+      PA_DATABASE_URL: sqlite:////data/personal-archive.db
+      PA_DATA_DIR: /data
+      PA_ARCHIVE_DIR: /archive
+      PA_LOG_LEVEL: ${PA_LOG_LEVEL:-INFO}
+      PA_MAX_UPLOAD_BYTES: ${PA_MAX_UPLOAD_BYTES:-10737418240}
+    volumes:
+      - ./runtime/data:/data
+      - ./archive:/archive
+    ports:
+      - "127.0.0.1:${PA_API_PORT:-8000}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    command: python -m worker.main
+    environment:
+      PA_DATABASE_URL: sqlite:////data/personal-archive.db
+      PA_DATA_DIR: /data
+      PA_ARCHIVE_DIR: /archive
+      PA_LOG_LEVEL: ${PA_LOG_LEVEL:-INFO}
+      PA_WORKER_POLL_SECONDS: ${PA_WORKER_POLL_SECONDS:-5}
+    volumes:
+      - ./runtime/data:/data
+      - ./archive:/archive
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:${PA_WEB_PORT:-3000}:80"
+    depends_on:
+      api:
+        condition: service_healthy

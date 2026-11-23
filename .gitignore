@@ -1,0 +1,39 @@
+# 环境与密钥（.env 仅保留 .env.example 模板）
+.env
+.venv/
+venv/
+
+# Python 缓存
+__pycache__/
+.pytest_cache/
+*.py[cod]
+
+# 前端依赖与构建产物
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+
+# PyInstaller 构建产物（体积大，不入库，用 spec 重新构建）
+backend/build/
+backend/dist/
+*.log
+
+# 运行时数据与私人归档（禁止上传）
+runtime/
+archive/
+data/
+backups/
+cleanup-report.json
+*.db
+*.sqlite3
+
+# 资产临时/回滚目录
+.assets-next/
+.assets-previous/
+
+# 操作系统与编辑器
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
